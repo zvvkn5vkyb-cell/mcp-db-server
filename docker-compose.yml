@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   mcp-database-server:
     build: .
@@ -7,14 +5,12 @@ services:
     container_name: mcp-db-server
     restart: unless-stopped
     environment:
-      - DATABASE_URL=sqlite+aiosqlite:///data/default.db
-      - PYTHONUNBUFFERED=1
+      DATABASE_URL: "postgresql+asyncpg://neondb_owner:npg_haomIw2Au6nK@ep-restless-hat-aelq7wv2-pooler.c-2.us-east-2.aws.neon.tech/neondb?ssl=require"
+      PYTHONUNBUFFERED: "1"
     ports:
       - "8000:8000"
     volumes:
-      # Mount data directory for persistent SQLite databases
       - ./data:/data
-      # Optional: Mount config files
       - ./config:/app/config:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
@@ -25,7 +21,6 @@ services:
     networks:
       - mcp-network
 
-  # Optional PostgreSQL service for testing
   postgres:
     image: postgres:15-alpine
     container_name: mcp-postgres
@@ -49,7 +44,6 @@ services:
       timeout: 5s
       retries: 5
 
-  # Optional MySQL service for testing
   mysql:
     image: mysql:8.0
     container_name: mcp-mysql
@@ -69,17 +63,7 @@ services:
     profiles:
       - with-mysql
     healthcheck:
-      test:
-        [
-          "CMD",
-          "mysqladmin",
-          "ping",
-          "-h",
-          "localhost",
-          "-u",
-          "mcp_user",
-          "-pmcp_password",
-        ]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "mcp_user", "-pmcp_password"]
       interval: 10s
       timeout: 5s
       retries: 5
