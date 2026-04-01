@@ -4,8 +4,9 @@ services:
     image: mcp-database-server:latest
     container_name: mcp-db-server
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
-      DATABASE_URL: "postgresql+asyncpg://neondb_owner:npg_haomIw2Au6nK@ep-restless-hat-aelq7wv2-pooler.c-2.us-east-2.aws.neon.tech/neondb?ssl=require"
       PYTHONUNBUFFERED: "1"
     ports:
       - "8000:8000"
